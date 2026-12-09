@@ -13,12 +13,53 @@ use super::*;
 
 const WITHIN: Option<Duration> = Some(Duration::from_secs(5));
 
-const STAND_IN: &str = r#"
-[nodes.TX3]
+/// The nodes this file's settings are written for, each found in the test
+/// cluster by what it declares (`configure::fixture`): two that send
+/// alone, one that works, and three that receive alone.
+struct Names {
+    sending: [String; 2],
+    working: String,
+    receiving: [String; 3],
+}
+
+fn names() -> Names {
+    let cluster = configure::fixture::test_cluster();
+    let alone = |role: &'static str| {
+        cluster
+            .nodes
+            .iter()
+            .filter(move |node| node.roles == [role])
+            .map(|node| node.name.clone())
+    };
+    let mut sending = alone("sending");
+    let mut send = || sending.next().expect("two nodes that send alone");
+    let sending = [send(), send()];
+    let mut receiving = alone("receiving");
+    let mut receive = || receiving.next().expect("three nodes that receive alone");
+    let receiving = [receive(), receive(), receive()];
+    Names {
+        sending,
+        working: cluster.with_role("work-processing").name.clone(),
+        receiving,
+    }
+}
+
+/// The infrastructure's settings: the first sending node and the working
+/// one through PRX1, which bars EXTRX1, the first past it to EXTRX3; RPX1
+/// in front of the first two receiving nodes.
+fn stand_in(names: &Names) -> String {
+    let Names {
+        sending: [first, _],
+        working,
+        receiving: [one, two, _],
+    } = names;
+    format!(
+        r#"
+[nodes.{first}]
 https_proxy = "http://PRX1:3128"
 no_proxy = "EXTRX3"
 
-[nodes.WP2]
+[nodes.{working}]
 HTTPS_PROXY = "http://PRX1:3128"
 
 [[forward]]
@@ -28,9 +69,11 @@ refuses = ["EXTRX1"]
 [[reverse]]
 name = "RPX1"
 address = "RPX1"
-in_front_of = ["RX1", "RX2"]
+in_front_of = ["{one}", "{two}"]
 tells = "proxy-protocol"
-"#;
+"#
+    )
+}
 
 fn crossing(node: &str, direction: Direction, peer: &str) -> Crossing {
     Crossing {
@@ -54,26 +97,33 @@ fn trusted(name: &str, address: &str) -> TrustedProxyConfiguration {
 
 #[test]
 fn the_stand_in_declares_each_nodes_settings_its_proxies_and_whom_each_bars() {
-    let proxies = Proxies::read(STAND_IN).expect("read");
-    let tx3 = proxies.settings("TX3").expect("TX3's");
-    assert_eq!(tx3.tunnel().map(Proxy::host), Some("PRX1"));
-    assert!(proxies.settings("WP2").is_some(), "upper case is read too");
-    assert!(proxies.settings("RX1").is_none());
+    let names = names();
+    let proxies = Proxies::read(&stand_in(&names)).expect("read");
+    let [first, _] = &names.sending;
+    let reaching = proxies.settings(first).expect("the first sending node's");
+    assert_eq!(reaching.tunnel().map(Proxy::host), Some("PRX1"));
+    assert!(
+        proxies.settings(&names.working).is_some(),
+        "upper case is read too"
+    );
+    assert!(proxies.settings(&names.receiving[0]).is_none());
     assert_eq!(
         proxies.forward("PRX1").map(|one| one.refuses.len()),
         Some(1)
     );
     assert_eq!(
-        proxies.in_front_of("RX2").map(|one| one.name.as_str()),
+        proxies
+            .in_front_of(&names.receiving[1])
+            .map(|one| one.name.as_str()),
         Some("RPX1")
     );
 
+    let unknown = format!("[nodes.{first}]\nftp_proxy = \"http://p:1\"");
+    let unread = format!("[nodes.{first}]\nhttps_proxy = \"gopher://p\"");
+    let where_unread = format!("[nodes.{first}] https_proxy");
     for (text, said) in [
-        ("[nodes.TX3]\nftp_proxy = \"http://p:1\"", "sets ftp_proxy"),
-        (
-            "[nodes.TX3]\nhttps_proxy = \"gopher://p\"",
-            "[nodes.TX3] https_proxy",
-        ),
+        (unknown.as_str(), "sets ftp_proxy"),
+        (unread.as_str(), where_unread.as_str()),
         (
             "[[forward]]\nname = \"P\"\n[[forward]]\nname = \"P\"",
             "declared twice",
@@ -90,32 +140,38 @@ fn the_stand_in_declares_each_nodes_settings_its_proxies_and_whom_each_bars() {
 
 #[test]
 fn every_crossing_is_judged_reach_or_accept() {
-    let proxies = Proxies::read(STAND_IN).expect("read");
-    let wp2 = ProxyConfiguration {
+    let names = names();
+    let proxies = Proxies::read(&stand_in(&names)).expect("read");
+    let Names {
+        sending: [first, second],
+        working,
+        receiving: [one, two, three],
+    } = &names;
+    let own_reach = ProxyConfiguration {
         reach: Some("http://PRX1:3128".to_string()),
         bypass: vec!["EXTRX2".to_string()],
         ..ProxyConfiguration::default()
     };
-    let rx1 = ProxyConfiguration {
+    let own_trust = ProxyConfiguration {
         trusted: vec![
             trusted("front door", "RPX1"),
             trusted("old balancer", "192.0.2.9"),
         ],
         ..ProxyConfiguration::default()
     };
-    let configured = vec![("WP2".to_string(), wp2), ("RX1".to_string(), rx1)];
+    let configured = vec![(working.clone(), own_reach), (one.clone(), own_trust)];
     let crossings = [
-        crossing("TX3", Direction::Outbound, "EXTRX2"),
-        crossing("TX3", Direction::Outbound, "EXTRX1"),
-        crossing("TX3", Direction::Outbound, "EXTRX3"),
-        crossing("WP2", Direction::Outbound, "EXTRX2"),
-        crossing("TX1", Direction::Outbound, "EXTRX1"),
-        crossing("RX1", Direction::Inbound, "EXTTX1"),
-        crossing("RX2", Direction::Inbound, "EXTTX1"),
-        crossing("RX3", Direction::Inbound, "EXTTX2"),
+        crossing(first, Direction::Outbound, "EXTRX2"),
+        crossing(first, Direction::Outbound, "EXTRX1"),
+        crossing(first, Direction::Outbound, "EXTRX3"),
+        crossing(working, Direction::Outbound, "EXTRX2"),
+        crossing(second, Direction::Outbound, "EXTRX1"),
+        crossing(one, Direction::Inbound, "EXTTX1"),
+        crossing(two, Direction::Inbound, "EXTTX1"),
+        crossing(three, Direction::Inbound, "EXTTX2"),
         Crossing {
             inside: true,
-            ..crossing("TX1", Direction::Outbound, "DS1")
+            ..crossing(second, Direction::Outbound, "a Storage node")
         },
     ];
     let found = judged(&crossings, Some(&proxies), &configured);

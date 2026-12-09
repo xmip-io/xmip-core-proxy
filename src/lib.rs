@@ -17,7 +17,7 @@
 //! functionality, enums or objects does not belong*).
 //!
 //! ```toml
-//! [nodes.TX3]
+//! [nodes.<node>]
 //! https_proxy = "http://PRX1:3128"
 //! no_proxy = "EXTRX3"
 //!
@@ -28,7 +28,7 @@
 //! [[reverse]]
 //! name = "RPX1"
 //! address = "RPX1"              # where it connects from, as [[proxy.trusted]] names it
-//! in_front_of = ["RX1"]
+//! in_front_of = ["<node>"]
 //! tells = "proxy-protocol"
 //! ```
 //!

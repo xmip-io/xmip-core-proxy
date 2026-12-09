@@ -30,6 +30,8 @@ net = { workspace = true }
 tls = { workspace = true }
 
 [dev-dependencies]
+# The test cluster's node names, by role, never written (test/NodeName.Test.ps1).
+configure = { workspace = true, features = ["test-support"] }
 # The proxies a probe is proven against (ADR-0051).
 proxy = { workspace = true, features = ["far-end"] }
 tls = { workspace = true, features = ["test-support"] }
