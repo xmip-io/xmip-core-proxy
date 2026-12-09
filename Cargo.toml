@@ -1,0 +1,39 @@
+[package]
+name = "xmip-core-proxy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository = "https://github.com/xmip-io/xmip-core-proxy"
+description = "The proxy settings an environment declares for a cluster: each node's, the forward proxies and the reverse proxies in front of its nodes, and every crossing reached or accepted within them, probed through the proxy where it answers."
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+toml = "1.2.1"
+# The cluster's file the settings stand beside, read by configure's one
+# model of it: each node's slice and its `[proxy]`, and the environment's
+# files (ADR-0078).
+configure = { workspace = true }
+# The settings' one form, the routes they give, the tunnel a probe opens
+# (ADR-0078).
+proxy = { workspace = true }
+# Every crossing each node makes, as the cluster's file places its work
+# (`xfirewall::crossings`): the one list the Proxy Quest judges.
+xfirewall = { workspace = true }
+# The one connect a probe reaches a proxy by, and how a trusted proxy tells.
+net = { workspace = true }
+# The far end's certificate a probe is shown through the tunnel, held to
+# the anchors it is handed: Xmip's own TLS.
+tls = { workspace = true }
+
+[dev-dependencies]
+# The proxies a probe is proven against (ADR-0051).
+proxy = { workspace = true, features = ["far-end"] }
+tls = { workspace = true, features = ["test-support"] }
+net = { workspace = true, features = ["test-support"] }
+
+[lints]
+workspace = true
