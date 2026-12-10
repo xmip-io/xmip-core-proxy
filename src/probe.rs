@@ -44,6 +44,10 @@ impl Certificate {
 /// What a probe met. Public and open to extension (`#[non_exhaustive]`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[non_exhaustive]
+#[expect(
+    clippy::enum_variant_names,
+    reason = "not probed is the Report's own word for a proxy left unasked"
+)]
 pub enum Probed {
     /// Not probed: no proxy to probe, or none answering where it is named;
     /// why, in words.

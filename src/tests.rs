@@ -231,7 +231,15 @@ fn secured(certificate: &(String, String)) -> SocketAddr {
                     return;
                 };
                 let mut line = [0u8; 1];
+                #[expect(
+                    clippy::let_underscore_must_use,
+                    reason = "a probe that hung up first is answered already"
+                )]
                 let _ = guarded.read(&mut line);
+                #[expect(
+                    clippy::let_underscore_must_use,
+                    reason = "a probe that hung up first is answered already"
+                )]
                 let _ = guarded.write_all(&line);
             });
         }
