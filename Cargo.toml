@@ -15,10 +15,10 @@ serde = { version = "1", features = ["derive"] }
 toml = "1.2.1"
 # The cluster's file the settings stand beside, read by configure's one
 # model of it: each node's slice and its `[proxy]`, and the environment's
-# files (ADR-0078).
+# files (ADR-0079).
 configure = { workspace = true }
 # The settings' one form, the routes they give, the tunnel a probe opens
-# (ADR-0078).
+# (ADR-0079).
 proxy = { workspace = true }
 # Every crossing each node makes, as the cluster's file places its work
 # (`xfirewall::crossings`): the one list the Proxy Quest judges.

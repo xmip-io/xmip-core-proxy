@@ -1,4 +1,4 @@
-//! The proxy settings an environment declares for a cluster (ADR-0078):
+//! The proxy settings an environment declares for a cluster (ADR-0079):
 //! read here once, for every reader. The owner, 2026-12-09: *Xmip may
 //! reach, but firewall and proxy settings make the rules for reach of
 //! Xmip*, and *Reach or accept*.

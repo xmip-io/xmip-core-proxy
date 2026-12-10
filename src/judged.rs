@@ -1,5 +1,5 @@
 //! Every crossing a node makes, judged within the proxy settings, reach or
-//! accept (the owner, 2026-12-09: *Reach or accept*; ADR-0078 clause 5).
+//! accept (the owner, 2026-12-09: *Reach or accept*; ADR-0079 clause 5).
 //!
 //! **Reach**, an outbound crossing: the node's own `[proxy]` where IT named
 //! one there, else the settings the infrastructure sets for its machine

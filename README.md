@@ -1,7 +1,7 @@
 # xmip-core-proxy
 
 The proxy settings an environment declares for a cluster, and every crossing
-its nodes make judged within them, reach or accept (ADR-0078; the owner,
+its nodes make judged within them, reach or accept (ADR-0079; the owner,
 2026-12-09: *Xmip may reach, but firewall and proxy settings make the rules
 for reach of Xmip*, and *Reach or accept*). A module of its own rather than
 a part of the proxy library or `xmip-core-configure` (the owner, 2026-12-09:
