@@ -21,7 +21,7 @@ configure = { workspace = true }
 # (ADR-0079).
 proxy = { workspace = true }
 # Every crossing each node makes, as the cluster's file places its work
-# (`xfirewall::crossings`): the one list the Proxy Quest judges.
+# (`xfirewall::crossings`): the one list the Firewall & Proxy Quest judges.
 xfirewall = { workspace = true }
 # The one connect a probe reaches a proxy by, and how a trusted proxy tells.
 net = { workspace = true }
