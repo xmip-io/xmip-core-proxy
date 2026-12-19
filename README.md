@@ -35,11 +35,11 @@ repo where functionality, enums or objects does not belong*).
   far end's port yet, so the tunnel is asked for the port a crossing names
   or its protocol's own (`port`; open problem 478).
 
-The Firewall & Proxy Quest in `xmip-core-report` presents it beside what
+The Permission, Firewall & Proxy Quest in `xmip-core-report` presents it beside what
 the firewall declares, one row a crossing, composed by the runtime (ADR-0072,
 amendment 2026-12-10).
 The Reference Environment's file names its stand-in,
-`test/core/system-test/configuration/reference-environment-proxy.toml`,
+`test/core/system-test/configuration/Common Recommended Environment.proxy`,
 and the System Tests run its forward proxies as processes and probe through
 them.
 

@@ -1,4 +1,4 @@
-//! A crossing probed through its proxy from where the Firewall & Proxy Quest
+//! A crossing probed through its proxy from where the Permission, Firewall & Proxy Quest
 //! is composed (ADR-0079 clause 5): the proxy reached, the tunnel opened to the
 //! far end, and, where the crossing speaks TLS, the certificate the far end
 //! shows through it held to the anchors the far end's certificate is to

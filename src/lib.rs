@@ -34,7 +34,7 @@
 //!
 //! Every crossing each node makes (`xfirewall::crossings`) is judged
 //! within them, reach or accept ([`judged`]), and probed through its proxy
-//! where the proxy answers ([`probe`]): what the Firewall & Proxy Report
+//! where the proxy answers ([`probe`]): what the Permission, Firewall & Proxy Report
 //! presents.
 
 pub mod judged;
