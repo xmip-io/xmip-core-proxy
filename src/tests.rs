@@ -80,6 +80,7 @@ fn crossing(node: &str, direction: Direction, peer: &str) -> Crossing {
         node: node.to_string(),
         direction,
         protocol: "sftp".to_string(),
+        destination_port: None,
         place: Place::Path("out".to_string()),
         peer: peer.to_string(),
         inside: false,
@@ -136,6 +137,23 @@ fn the_stand_in_declares_each_nodes_settings_its_proxies_and_whom_each_bars() {
         let refused = Proxies::read(text).expect_err(text);
         assert!(refused.contains(said), "{said}: {refused}");
     }
+}
+
+#[test]
+fn bypass_uses_the_same_destination_port_as_the_tunnel() {
+    let names = names();
+    let settings = stand_in(&names).replace("EXTRX3", "EXTRX3:2222");
+    let proxies = Proxies::read(&settings).expect("proxy settings");
+    let default = crossing(&names.sending[0], Direction::Outbound, "EXTRX3");
+    let explicit = Crossing {
+        destination_port: Some(2222),
+        ..default.clone()
+    };
+    assert_eq!(port(&default), 22);
+    assert_eq!(port(&explicit), 2222);
+    let found = judged(&[default, explicit], Some(&proxies), &[]);
+    assert_eq!(found[0].verdict.words(), "reached through");
+    assert_eq!(found[1].verdict.words(), "bypassing");
 }
 
 #[test]

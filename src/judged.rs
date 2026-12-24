@@ -138,11 +138,14 @@ impl Judged {
 }
 
 /// The port `crossing` reaches its far end at: its own where it is a port,
-/// else the one its protocol is served on, 0 where none is: what a bypass
-/// entry with a port is held to and a probe asks the tunnel for.
+/// then the Send Location port, then the protocol default or zero.
+/// Bypass matching and tunnel probes use the same port.
 #[must_use]
 pub fn port(crossing: &Crossing) -> u16 {
     if let Place::Port(port) = crossing.place {
+        return port;
+    }
+    if let Some(port) = crossing.destination_port {
         return port;
     }
     match crossing.protocol.as_str() {
@@ -211,6 +214,7 @@ fn unused(node: &str, trusted: &TrustedProxyConfiguration) -> Judged {
         node: node.to_string(),
         direction: Direction::Inbound,
         protocol: trusted.tells.clone(),
+        destination_port: None,
         place: Place::Path(trusted.addresses.join(", ")),
         peer: trusted.name.clone(),
         inside: false,
